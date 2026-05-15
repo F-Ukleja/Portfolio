@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Countdown</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #000000;
+        overflow: hidden;
+        font-family: Arial, Helvetica, sans-serif;
+        color: rgb(255, 255, 255);
+      }
+
+      .container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+      }
+
+      .timer-wrapper {
+        position: relative;
+        width: 420px;
+        height: 420px;
+      }
+
+      svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+      }
+
+      .bg-ring {
+        fill: none;
+        stroke: #1e293b;
+        stroke-width: 10;
+      }
+
+      .progress-ring {
+        fill: none;
+        stroke: #2bff59;
+        stroke-width: 10;
+        stroke-linecap: round;
+
+        transition: stroke 0.3s;
+      }
+
+      .tick {
+        stroke: #64748b;
+        stroke-width: 2;
+      }
+
+      .tick.large {
+        stroke-width: 4;
+        stroke: #94a3b8;
+      }
+
+      .time {
+        position: absolute;
+        inset: 0;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        font-size: 3.5rem;
+        font-weight: bold;
+        letter-spacing: 2px;
+
+        text-shadow:
+          0 0 10px rgba(255, 255, 255, 0.3),
+          0 0 20px rgba(255, 255, 255, 0.2);
+
+        transition: 0.3s;
+      }
+
+      .danger .progress-ring {
+        filter: drop-shadow(0 0 10px #ef4444);
+
+        animation: pulse 1s infinite;
+      }
+
+      .danger .time {
+        color: #ef4444;
+
+        animation: pulseText 1s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+
+        50% {
+          transform: scale(1.015);
+        }
+
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes pulseText {
+        0% {
+          opacity: 1;
+        }
+
+        50% {
+          opacity: 0.6;
+        }
+
+        100% {
+          opacity: 1;
+        }
+      }
+
+      .progress-ring {
+        fill: none;
+        stroke: #38f872;
+        stroke-width: 10;
+        stroke-linecap: round;
+
+        transition: stroke 0.3s;
+      }
+
+      .danger .progress-ring {
+        stroke: #ef4444;
+        animation: pulse 1s infinite;
+      }
+
+      button {
+        position: absolute;
+
+        left: 50%;
+        top: 62%;
+
+        transform: translateX(-50%);
+
+        border: none;
+        outline: none;
+
+        padding: 10px 22px;
+
+        border-radius: 999px;
+
+        font-size: 0.95rem;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        color: white;
+        background: #0f172a;
+
+        border: 1px solid #334155;
+      }
+
+      button:hover {
+        background: #1e293b;
+        border-color: #475569;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="timer-wrapper" id="timerWrapper">
+        <svg viewBox="0 0 420 420">
+          <g id="ticks"></g>
+
+          <circle class="bg-ring" cx="210" cy="210" r="180" />
+
+          <circle
+            class="progress-ring"
+            id="progressRing"
+            cx="210"
+            cy="210"
+            r="180"
+          />
+        </svg>
+
+        <div class="time" id="time">1:00:00</div>
+      </div>
+
+      <button id="toggleBtn">Start</button>
+    </div>
+
+    <script>
+      const TOTAL_TIME = 10000;
+
+      const radius = 180;
+      const circumference = 2 * Math.PI * radius;
+
+      const ring = document.getElementById("progressRing");
+      const timeText = document.getElementById("time");
+      const button = document.getElementById("toggleBtn");
+      const wrapper = document.getElementById("timerWrapper");
+
+      ring.style.strokeDasharray = circumference;
+
+      let startTime = null;
+      let remaining = TOTAL_TIME;
+      let animationFrame = null;
+      let running = false;
+
+      const ticksGroup = document.getElementById("ticks");
+
+      for (let i = 0; i < 60; i++) {
+        const angle = (i / 60) * Math.PI * 2;
+
+        const isLarge = i % 5 === 0;
+
+        const inner = isLarge ? 155 : 165;
+        const outer = 178;
+
+        const x1 = 210 + Math.cos(angle) * inner;
+        const y1 = 210 + Math.sin(angle) * inner;
+
+        const x2 = 210 + Math.cos(angle) * outer;
+        const y2 = 210 + Math.sin(angle) * outer;
+
+        const tick = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "line",
+        );
+
+        tick.setAttribute("x1", x1);
+        tick.setAttribute("y1", y1);
+        tick.setAttribute("x2", x2);
+        tick.setAttribute("y2", y2);
+
+        tick.setAttribute("class", isLarge ? "tick large" : "tick");
+
+        ticksGroup.appendChild(tick);
+      }
+
+      function formatTime(ms) {
+        const totalSeconds = ms / 1000;
+
+        const minutes = Math.floor(totalSeconds / 60);
+
+        const seconds = Math.floor(totalSeconds % 60);
+
+        const centiseconds = Math.floor((ms % 1000) / 10);
+
+        return `${minutes}:${String(seconds).padStart(2, "0")}:${String(centiseconds).padStart(2, "0")}`;
+      }
+
+      function update(now) {
+        if (!startTime) {
+          startTime = now;
+        }
+
+        const elapsed = now - startTime;
+
+        const current = remaining - elapsed;
+
+        if (current <= 0) {
+          cancelAnimationFrame(animationFrame);
+
+          running = false;
+
+          remaining = TOTAL_TIME;
+
+          button.textContent = "Start Timer";
+
+          wrapper.classList.remove("danger");
+
+          timeText.textContent = "0:00:00";
+
+          ring.style.strokeDashoffset = circumference;
+
+          return;
+        }
+
+        timeText.textContent = formatTime(current);
+
+        const progress = current / TOTAL_TIME;
+
+        ring.style.strokeDashoffset = circumference * (1 - progress);
+
+        if (current <= 5000) {
+          wrapper.classList.add("danger");
+        } else {
+          wrapper.classList.remove("danger");
+        }
+
+        animationFrame = requestAnimationFrame(update);
+      }
+
+      button.addEventListener("click", () => {
+        if (!running) {
+          running = true;
+
+          button.textContent = "Stop";
+
+          startTime = null;
+
+          animationFrame = requestAnimationFrame(update);
+        } else {
+          running = false;
+
+          button.textContent = "Resume";
+
+          cancelAnimationFrame(animationFrame);
+
+          const displayed = timeText.textContent;
+
+          const parts = displayed.split(":");
+
+          remaining =
+            parseInt(parts[0]) * 60000 +
+            parseInt(parts[1]) * 1000 +
+            parseInt(parts[2]) * 10;
+        }
+      });
+
+      ring.style.strokeDashoffset = 0;
+      timeText.textContent = "0:10:00";
+    </script>
+  </body>
+</html>

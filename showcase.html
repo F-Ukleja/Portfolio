@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Showcase</title>
+    <link rel="stylesheet" href="style/layout.css" />
+    <link rel="stylesheet" href="style/styles.css" />
+    <script>
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.setAttribute("data-theme", saved);
+    </script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <span class="site-title bouncy-title" aria-label="Portfolio"></span>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="showcase.html" class="active">Showcase</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        🌙
+      </button>
+    </header>
+
+    <main>
+      <h1 class="section-heading">Gallery</h1>
+      <p class="section-subheading">A collection of my work.</p>
+
+      <div class="gallery-grid">
+        <div class="project-card">
+          <div class="project-preview">
+            <iframe
+              src="SiteProjects/BouncingBall/index2.html"
+              title="Bouncing Ball"
+            ></iframe>
+          </div>
+          <div class="project-info">
+            <h3>Bouncing Ball</h3>
+            <p class="text-muted">
+              A canvas animation with physics and the ability to detect wall collision.
+            </p>
+            <div class="project-tags">
+              <span class="tag">JavaScript</span>
+              <span class="tag">Canvas Animation</span>
+            </div>
+            <a
+              href="SiteProjects/BouncingBall/index2.html"
+              target="_blank"
+              class="project-link"
+              >Open Full Screen</a
+            >
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="project-preview">
+            <iframe
+              src="SiteProjects/Timer/index3.html"
+              title="Project 2"
+            ></iframe>
+          </div>
+          <div class="project-info">
+            <h3>Countdown Timer</h3>
+            <p class="text-muted">A timer that counts down and is animated to pulse red at 5 seconds.</p>
+            <div class="project-tags">
+              <span class="tag">Click below to view full animation!</span>
+            </div>
+            <a
+              href="SiteProjects/Timer/index3.html"
+              target="_blank"
+              class="project-link"
+              >Open Full Screen</a
+            >
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="project-preview">
+            <iframe
+              src="SiteProjects/ChineseZodiac/webPic2.png"
+              title="Project 3"
+            ></iframe>
+          </div>
+          <div class="project-info">
+            <h3>Chinese Zodiac Website</h3>
+            <p class="text-muted">A site using self made graphics and coded with PHP, CSS, and MySQL.</p>
+            <div class="project-tags">
+              <span class="tag">Click below to view source code.</span>
+            </div>
+            <a
+              href="https://github.com/F-Ukleja/ChineseZodiacSite"
+              target="_blank"
+              class="project-link"
+              >Open Github</a
+            >
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p>&copy; Frank Ukleja - 2026. All rights reserved.</p>
+    </footer>
+  </body>
+</html>
